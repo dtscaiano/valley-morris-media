@@ -1,0 +1,109 @@
+<div class="container">
+  <header class="header">
+    <h1>Valley Morris Media</h1>
+    <p>Videos from our town and nearby neighbors</p>
+  </header>
+
+  <!-- Selected Video Section -->
+  <div class="selected-video-section" *ngIf="selectedVideo">
+    <div class="selected-video-header">
+      <div>
+        <p class="section-label">Currently selected</p>
+        <h2>{{ selectedVideo.title }}</h2>
+        <p class="selection-meta">
+          {{ selectedVideo.channel }}
+          <span *ngIf="selectedVideo.views">• {{ selectedVideo.views }} views</span>
+          <span *ngIf="selectedVideo.uploadDate">• {{ selectedVideo.uploadDate }}</span>
+        </p>
+      </div>
+      <button class="close-button" (click)="closePlayer()">×</button>
+    </div>
+
+    <div class="selected-video-content">
+      <div class="selected-video-card">
+        <img [src]="selectedVideo.thumbnail" [alt]="selectedVideo.title" />
+        <div class="selected-video-details">
+          <p class="selected-video-channel">{{ selectedVideo.channel }}</p>
+          <p class="selected-video-description" *ngIf="selectedVideo.description">
+            {{ selectedVideo.description }}
+          </p>
+          <p class="selected-video-note" *ngIf="!selectedVideo.videoId">
+            This video does not have an embedded preview available.
+          </p>
+        </div>
+      </div>
+
+      <div class="selected-video-player" *ngIf="selectedVideo.videoId">
+        <div class="player-iframe">
+          <iframe
+            [src]="getEmbedUrl(selectedVideo.videoId)"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Latest Videos Section -->
+  <div *ngIf="!isLoading && !errorMessage && latestVideos.length > 0" class="latest-videos-section">
+    <h2 class="latest-videos-title">Latest Videos</h2>
+    <div class="latest-videos-grid">
+      <div *ngFor="let video of latestVideos" class="latest-video-card" (click)="onVideoSelect(video)">
+        <div class="latest-video-thumbnail">
+          <img [src]="video.thumbnail" [alt]="video.title">
+          <div class="latest-overlay">
+            <button class="latest-play-button">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="latest-video-info">
+          <h3 class="latest-video-title">{{ video.title }}</h3>
+          <p class="latest-video-channel">{{ video.channel }}</p>
+          <p class="latest-video-meta">{{ video.views }} views • {{ video.uploadDate }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="loading">
+    <p>Loading content...</p>
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="!isLoading && !errorMessage && swimlanes.length === 0" class="no-content">
+    <p>Unable to load video content. Please check your connection and try again later.</p>
+  </div>
+
+  <div *ngIf="!isLoading && !errorMessage && swimlanes.length > 0" class="swimlanes">
+    <div *ngFor="let swimlane of swimlanes" class="swimlane">
+      <h2 class="swimlane-title">{{ swimlane.title }}</h2>
+      <div class="videos-container">
+        <div *ngFor="let video of swimlane.videos" class="video-card" (click)="onVideoSelect(video)">
+          <div class="video-thumbnail">
+            <img [src]="video.thumbnail" [alt]="video.title" class="thumbnail-image">
+            <div class="overlay">
+              <button class="play-button">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="video-info">
+            <h3 class="video-title">{{ video.title }}</h3>
+            <p class="channel-name">{{ video.channel }}</p>
+            <p class="video-meta">{{ video.views }} views • {{ video.uploadDate }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
